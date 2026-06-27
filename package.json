@@ -2,11 +2,18 @@
   "name": "electron",
   "version": "0.1.0",
   "private": true,
+  "description": "Next.js web app packaged as an Electron desktop app",
+  "main": "electron/main.cjs",
+  "productName": "ElectronTimer",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "electron": "electron .",
+    "desktop:dev": "concurrently -k \"next dev\" \"wait-on http://localhost:3000 && electron .\"",
+    "desktop:preview": "next build && electron .",
+    "desktop:pack": "next build && electron-builder --dir",
+    "desktop:dist": "next build && electron-builder --win nsis"
   },
   "dependencies": {
     "next": "16.2.9",
@@ -18,9 +25,41 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "concurrently": "^10.0.3",
+    "cross-env": "^10.1.0",
+    "electron": "^42.5.0",
+    "electron-builder": "^26.15.3",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wait-on": "^9.0.10"
+  },
+  "build": {
+    "appId": "com.example.electrontimer",
+    "productName": "ElectronTimer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "out/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
   }
 }
